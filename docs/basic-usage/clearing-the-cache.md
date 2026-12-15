@@ -31,9 +31,6 @@ ResponseCache::forget('/some-uri');
 
 // Forget several URIs
 ResponseCache::forget(['/some-uri', '/other-uri']);
-
-// Or pass them as separate arguments
-ResponseCache::forget('/some-uri', '/other-uri');
 ```
 
 You can also forget a specific URI using the artisan command.
