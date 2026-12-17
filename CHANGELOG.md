@@ -2,6 +2,39 @@
 
 All notable changes to `laravel-responsecache` will be documented in this file.
 
+## 8.7.1 - 2026-12-17
+
+### What changed
+
+- Keep dotted, spaced, and underscored query parameter names distinct when generating cache keys with `ignored_query_parameters` configured. Ignored dotted and spaced names now match correctly. Array parameters still match by their top-level name. (#541)
+- Preserve scalar parameters with unmatched opening brackets instead of treating them as ignored arrays. This prevents a query-dependent response from being reused for a request without that parameter. (#541)
+- Remove a cache-clearing documentation example that throws a `TypeError`. (#540)
+
+### Before updating
+
+**Clear the response cache after every application server and long-running worker uses the updated code.** Avoid sharing a response cache between old and new versions during a rolling deployment.
+
+```sh
+php artisan responsecache:clear
+```
+Without cache tags, or with a store that does not support tags, this command clears the entire configured response cache store, including unrelated entries. Responses rebuild on demand, so expect extra application load.
+
+This update changes some existing cache keys when the ignore list is non-empty, including with the default configuration:
+
+- Dots and spaces in parameter names remain distinct from underscores.
+- Spaces in values use `%20` instead of `+`; `~` stays literal instead of becoming `%7E`. These requests miss their old entries and rebuild them.
+- Ignoring `utm_source` no longer implicitly ignores `utm.source` or `utm source`. Add those names explicitly if you want to ignore them too.
+
+Requests without a query string, ordinary parameters such as `?page=2`, and configurations with an empty ignore list retain their keys. No public method signatures or PHP/Laravel requirements change.
+
+Clearing is needed even though many keys stay the same. A response previously cached for `?filter.name=news` can still be returned for `?filter_name=news`, because those requests used to share a key. Do not rely on clearing individual URLs to remove old keys that have changed.
+
+See the [8.7.1 upgrade guide](https://github.com/spatie/laravel-responsecache/blob/8.7.1/UPGRADING.md#871).
+
+Thanks to @codemaster844 for #541 and @manch1915 for #540.
+
+**Full Changelog**: https://github.com/spatie/laravel-responsecache/compare/8.7.0...8.7.1
+
 ## 8.7.0 - 2026-11-13
 
 ### What's new
@@ -124,7 +157,7 @@ Thanks to @francoism90 for the original contribution in #530.
 
 ### What's Changed
 
-* Bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/spatie/laravel-responsecache/pull/522
+* Bump actions/checkout from 6 to 7 by @dependabot\[bot\] in https://github.com/spatie/laravel-responsecache/pull/522
 * Remove obsolete Laravel 11 skips from event dispatch tests by @nikosv in https://github.com/spatie/laravel-responsecache/pull/526
 * Fix flexible cache expiring after grace instead of lifetime + grace by @nikosv in https://github.com/spatie/laravel-responsecache/pull/525
 
@@ -146,7 +179,7 @@ Thanks to @francoism90 for the original contribution in #530.
 
 ### What's Changed
 
-* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot[bot] in https://github.com/spatie/laravel-responsecache/pull/519
+* Bump dependabot/fetch-metadata from 3.0.0 to 3.1.0 by @dependabot\[bot\] in https://github.com/spatie/laravel-responsecache/pull/519
 * Treat null cache value as a miss to fix has/get race by @mattiasgeniar in https://github.com/spatie/laravel-responsecache/pull/520
 
 ### New Contributors
@@ -211,8 +244,8 @@ Thanks to @francoism90 for the original contribution in #530.
 ### What's Changed
 
 * Fix Carbon3 diffInSeconds to use int and not float by @it-can in https://github.com/spatie/laravel-responsecache/pull/500
-* Bump actions/checkout from 4 to 5 by @dependabot[bot] in https://github.com/spatie/laravel-responsecache/pull/498
-* Bump stefanzweifel/git-auto-commit-action from 5.2.0 to 6.0.1 by @dependabot[bot] in https://github.com/spatie/laravel-responsecache/pull/496
+* Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in https://github.com/spatie/laravel-responsecache/pull/498
+* Bump stefanzweifel/git-auto-commit-action from 5.2.0 to 6.0.1 by @dependabot\[bot\] in https://github.com/spatie/laravel-responsecache/pull/496
 
 **Full Changelog**: https://github.com/spatie/laravel-responsecache/compare/7.7.1...7.7.2
 
@@ -234,7 +267,7 @@ Thanks to @francoism90 for the original contribution in #530.
 
 * Bump stefanzweifel/git-auto-commit-action from 5.1.0 to 5.2.0 by @dependabot in https://github.com/spatie/laravel-responsecache/pull/493
 * Bump dependabot/fetch-metadata from 2.3.0 to 2.4.0 by @dependabot in https://github.com/spatie/laravel-responsecache/pull/494
-* [8.0] Introduce `ClearingResponseCacheFailed` and return boolean by `clear()` by @alies-dev in https://github.com/spatie/laravel-responsecache/pull/495
+* \[8.0\] Introduce `ClearingResponseCacheFailed` and return boolean by `clear()` by @alies-dev in https://github.com/spatie/laravel-responsecache/pull/495
 
 **Full Changelog**: https://github.com/spatie/laravel-responsecache/compare/7.6.5...7.7.0
 
