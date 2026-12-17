@@ -51,15 +51,18 @@ class DefaultHasher implements RequestHasher
             return $queryString;
         }
 
-        parse_str($queryString, $parameters);
+        // Filter the pairs of the query string itself: parse_str() would turn dots and spaces in names
+        // into underscores, giving `?filter.name=a` and `?filter_name=a` the same hash.
+        $parameters = array_filter(
+            explode('&', $queryString),
+            function (string $parameter) use ($ignoredParameters): bool {
+                $name = preg_replace('/\[.*\]$/s', '', urldecode(explode('=', $parameter, 2)[0]));
 
-        $parameters = array_diff_key($parameters, array_flip($ignoredParameters));
+                return ! in_array($name, $ignoredParameters, true);
+            },
+        );
 
-        if (empty($parameters)) {
-            return '';
-        }
-
-        return http_build_query($parameters);
+        return implode('&', $parameters);
     }
 
     protected function getCacheNameSuffix(Request $request): string
