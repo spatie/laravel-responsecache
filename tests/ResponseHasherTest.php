@@ -75,6 +75,44 @@ it('preserves non-ignored query parameters in the hash', function () {
     );
 });
 
+it('keeps query parameter names with dots or spaces apart when ignoring parameters', function () {
+    $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
+
+    config()->set('responsecache.ignored_query_parameters', ['utm_source']);
+
+    assertNotEquals(
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?filter.name=news')),
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?filter_name=news')),
+    );
+
+    assertNotEquals(
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?first%20name=news')),
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?first_name=news')),
+    );
+});
+
+it('can ignore query parameters with a dot in their name', function () {
+    $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
+
+    config()->set('responsecache.ignored_query_parameters', ['utm.source']);
+
+    assertEquals(
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?category=news')),
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?category=news&utm.source=google')),
+    );
+});
+
+it('ignores array query parameters by their name', function () {
+    $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
+
+    config()->set('responsecache.ignored_query_parameters', ['utm_source']);
+
+    assertEquals(
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?category=news')),
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?category=news&utm_source[]=a&utm_source[]=b')),
+    );
+});
+
 it('does not ignore query parameters when the config is empty', function () {
     $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
 
