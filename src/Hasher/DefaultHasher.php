@@ -56,7 +56,7 @@ class DefaultHasher implements RequestHasher
         $parameters = array_filter(
             explode('&', $queryString),
             function (string $parameter) use ($ignoredParameters): bool {
-                $name = explode('[', urldecode(explode('=', $parameter, 2)[0]), 2)[0];
+                $name = preg_replace('/\[.*\]$/s', '', urldecode(explode('=', $parameter, 2)[0]));
 
                 return ! in_array($name, $ignoredParameters, true);
             },

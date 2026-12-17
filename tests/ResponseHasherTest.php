@@ -113,6 +113,21 @@ it('ignores array query parameters by their name', function () {
     );
 });
 
+it('does not ignore scalar query parameters with an unmatched opening bracket', function (string $query) {
+    $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
+
+    config()->set('responsecache.ignored_query_parameters', ['utm_source']);
+
+    assertNotEquals(
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page')),
+        $this->requestHasher->getHashFor(Request::create('https://spatie.be/page?'.$query)),
+    );
+})->with([
+    'utm_source%5Bfoo=a',
+    'utm_source%5B=a',
+    'utm_source%5Dfoo%5Bbar=a',
+]);
+
 it('does not ignore query parameters when the config is empty', function () {
     $this->cacheProfile->allows('useCacheNameSuffix')->returns('cacheProfileSuffix');
 

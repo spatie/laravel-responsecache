@@ -2,6 +2,16 @@
 
 Because there are many breaking changes an upgrade is not that easy. There are many edge cases this guide does not cover. We accept PRs to improve this guide.
 
+## Unreleased: query parameter cache keys
+
+When `ignored_query_parameters` is non-empty, the default hasher now preserves dots and spaces in query parameter names. Ignored names match exactly, so ignoring `utm_source` no longer also ignores `utm.source` or `utm source`. Add those names to your config if you want to ignore them too. Array parameters still match by their top-level name.
+
+Some existing cache keys change, even when a request has no ignored parameters. For example, `?q=hello%20world` now hashes with `%20` instead of `+`, and `?q=~` keeps `~` instead of `%7E`. These requests will miss their old cache entries and rebuild them. Requests without a query string, ordinary parameters such as `?page=2`, and configurations with an empty ignore list keep their keys.
+
+Clear the response cache after all application servers and long-running workers use the updated code. An old response cached for `?filter.name=news` could otherwise still be returned for `?filter_name=news`, because those names previously shared a key. Do not rely on clearing individual URLs to remove old keys that have changed. Avoid sharing a response cache between old and new versions during a rolling deployment.
+
+Use `php artisan responsecache:clear` to clear the configured response cache. Without cache tags, or with a store that does not support tags, this clears the entire configured store, including unrelated entries. After clearing, responses rebuild on demand, so expect extra application load.
+
 ## 8.6.2
 
 This update fixes how cached pages handle cookies and ETags. You don't need to change your config or clear your response cache. The cache format and package API stay the same.
