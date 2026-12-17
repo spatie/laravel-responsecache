@@ -2,7 +2,7 @@
 
 Because there are many breaking changes an upgrade is not that easy. There are many edge cases this guide does not cover. We accept PRs to improve this guide.
 
-## Unreleased: query parameter cache keys
+## 8.7.1
 
 When `ignored_query_parameters` is non-empty, the default hasher now preserves dots and spaces in query parameter names. Ignored names match exactly, so ignoring `utm_source` no longer also ignores `utm.source` or `utm source`. Add those names to your config if you want to ignore them too. Array parameters still match by their top-level name.
 
